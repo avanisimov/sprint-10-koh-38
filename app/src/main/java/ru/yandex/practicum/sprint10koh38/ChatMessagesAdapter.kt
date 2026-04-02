@@ -5,17 +5,48 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-class ChatMessagesAdapter(
-    val items: List<ChatMessage>
-) : RecyclerView.Adapter<ChatMessageBaseViewHolder>() {
+class ChatMessagesAdapter : RecyclerView.Adapter<ChatMessageBaseViewHolder>() {
 
     companion object {
         const val VIEW_TYPE_IN = 1
         const val VIEW_TYPE_OUT = 2
+    }
+
+    private var items: List<ChatMessage> = emptyList()
+
+    fun updateItems(newItems: List<ChatMessage>) {
+        val oldItems = items
+        val result: DiffUtil.DiffResult = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize(): Int {
+                return oldItems.size
+            }
+
+            override fun getNewListSize(): Int {
+                return newItems.size
+            }
+
+            override fun areItemsTheSame(
+                oldItemPosition: Int,
+                newItemPosition: Int
+            ): Boolean {
+                return oldItems[oldItemPosition].id == newItems[newItemPosition].id
+            }
+
+            override fun areContentsTheSame(
+                oldItemPosition: Int,
+                newItemPosition: Int
+            ): Boolean {
+                return oldItems[oldItemPosition] == newItems[newItemPosition]
+            }
+
+        })
+        items = newItems.toList()
+        result.dispatchUpdatesTo(this)
     }
 
     override fun onCreateViewHolder(

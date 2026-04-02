@@ -11,11 +11,12 @@ import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java.util.Date
+import java.util.UUID
 
 class MainActivity : AppCompatActivity() {
 
     private val chatMessages = mutableListOf<ChatMessage>()
-    private val chatAdapter = ChatMessagesAdapter(chatMessages)
+    private val chatAdapter = ChatMessagesAdapter()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -64,20 +65,20 @@ class MainActivity : AppCompatActivity() {
                         status = ChatMessage.Status.SENT
                     )
                 )
-                chatAdapter.notifyItemInserted(chatMessages.lastIndex)
+                chatAdapter.updateItems(chatMessages)
                 etMessage.setText("")
                 rvItems.postDelayed({
                     val deliveredMessage = chatMessages.last()
                         .copy(status = ChatMessage.Status.DELIVERED)
                     chatMessages[chatMessages.lastIndex] = deliveredMessage
-                    chatAdapter.notifyItemChanged(chatMessages.lastIndex)
+                    chatAdapter.updateItems(chatMessages)
                 }, 1000)
 
                 rvItems.postDelayed({
                     val deliveredMessage = chatMessages.last()
                         .copy(status = ChatMessage.Status.READ)
                     chatMessages[chatMessages.lastIndex] = deliveredMessage
-                    chatAdapter.notifyItemChanged(chatMessages.lastIndex)
+                    chatAdapter.updateItems(chatMessages)
                 }, 2000)
 
                 rvItems.postDelayed({
@@ -89,7 +90,7 @@ class MainActivity : AppCompatActivity() {
                             status = ChatMessage.Status.SENT
                         )
                     )
-                    chatAdapter.notifyItemInserted(chatMessages.lastIndex)
+                    chatAdapter.updateItems(chatMessages)
                 }, 3000)
             }
         }
@@ -97,6 +98,7 @@ class MainActivity : AppCompatActivity() {
 }
 
 data class ChatMessage(
+    val id: String = UUID.randomUUID().toString(),
     val messageText: String,
     val direction: Direction,
 //    val date: Long = System.currentTimeMillis(),
